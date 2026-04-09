@@ -402,6 +402,71 @@ int main() {
         cout << BOLD << RED << "TỔNG TIỀN TẤT CẢ TÀI LIỆU: " << fixed
              << setprecision(0) << tongTien << " VNĐ" << RESET << endl;
       }
+      case 6:{// Thêm lựa chọn mới để xóa tài liệu theo mã
+        if(danhSachTaiLieu.empty()){  // Cảnh báo nếu mảng đang trống không có gì để xóa
+          cout<<RED<<"Danh sách trống!"<<RESET<<endl;
+        }
+        string maCanXoa;
+        cout<<"\nNhập mã tài liệu cần xóa: ";
+        cin>>maCanXoa;
+        clearBuffer();// Dọn bộ nhớ đề phòng lỗi nhập chữ vào số ở các bước sau
+        vector<int>ViTriXoa;// Mảng phụ để lưu vị trí của các tài liệu có mã trùng khớp với mã cần xóa
+        for(int i=0;i<danhSachTaiLieu.size();i++){ // Quét toàn bộ mảng chính để tìm kiếm mã trùng khớp
+          if(danhSachTaiLieu[i]->getMaTaiLieu()==maCanXoa){// Nếu tìm thấy, lưu vị trí vào mảng phụ
+            ViTriXoa.push_back(i);// Lưu vị trí của tài liệu có mã trùng khớp vào mảng phụ
+          }
+        }
+        if(ViTriXoa.empty()){// Nếu mảng phụ vẫn rỗng sau khi quét, nghĩa là không tìm thấy tài liệu nào có mã trùng khớp
+          cout<<RED<<"Không tìm thấy tài liệu có mã "<<"!"<<RESET<<endl;
+          break;
+      }
+      int index;// Biến index để lưu vị trí của tài liệu cần xóa sau khi người dùng chọn nếu có nhiều hơn 1 tài liệu trùng mã
+      cout<<"/n"<<BOLD<<GREEN<<"DANH SÁCH TÀI LIỆU CÓ MÃ "<<RESET<<endl;
+      InTieuDeBang();
+      if(ViTriXoa.size()==1){
+        index=ViTriXoa[0];
+        cout<<left<<setw(5)<<1;// Hiển thị số thứ tự 1 cho tài liệu duy nhất tìm thấy
+        cout<<*danhSachTaiLieu[index];// Hiển thị thông tin của tài liệu duy nhất tìm thấy có mã trùng khớp
+      }
+      else{
+        for(int i=0;i<ViTriXoa.size();i++){   // Nếu có nhiều hơn 1 tài liệu trùng mã, hiển thị danh sách các tài liệu đó để người dùng chọn
+          cout<<left<<setw(5)<<i+1;       // Hiển thị số thứ tự bắt đầu từ 1 cho mỗi tài liệu trùng khớp
+          cout<<*danhSachTaiLieu[ViTriXoa[i]];     // Hiển thị thông tin của từng tài liệu trùng khớp dựa vào vị trí lưu trong mảng phụ
+        }
+        cout<<string (130,'-')<<endl;
+        int chonXoa;
+        cout<<"Chọn tài liệu muốn xóa(1-"<<ViTriXoa.size()<<"): "; // Yêu cầu người dùng chọn tài liệu muốn xóa nếu có nhiều hơn 1 tài liệu trùng mã
+        cin>>chonXoa;
+        if(cin.fail()||chonXoa<1||chonXoa>ViTriXoa.size()){   // Kiểm tra lỗi nhập và phạm vi lựa chọn hợp lệ
+          cin.clear();
+          clearBuffer();
+          cout<<RED<<"Lựa chọn không hợp lệ!"<<RESET<<endl;
+          break;
+        }
+        index=ViTriXoa[chonXoa-1];
+      }
+      cout<<string(135,'_')<<endl;
+      char XacNhanXoa;
+      while(true){  // Vòng lặp xác nhận xóa tài liệu, yêu cầu người dùng nhập Y/N để xác nhận hoặc hủy bỏ thao tác xóa
+        cout<<BOLD<<RED<<"Bạn có chắc muốn xóa tài liệu này? (Y/N): "<<RESET;
+        cin>>XacNhanXoa;
+        if(XacNhanXoa=='Y'||XacNhanXoa=='y'){
+          delete danhSachTaiLieu[index];
+          danhSachTaiLieu.erase(danhSachTaiLieu.begin()+index);
+          cout<<GREEN<<"Xóa tài liệu thành công!"<<RESET<<endl;
+          break;
+        }
+        else if(XacNhanXoa=='N'||XacNhanXoa=='n'){
+          cout<<YELLOW<<"Hủy xóa tài liệu."<<RESET<<endl;
+          break;
+        }
+        else{
+          cout<<RED<<"Lựa chọn không hợp lệ. Vui lòng nhập lại!"<<RESET<<endl;
+
+        }
+      }
+      break;
+      }
       break;
     case 0:
       cout << "Đang thoát chương trình...\n"; // Điểm báo dừng vòng quay
